@@ -1,0 +1,75 @@
+package	version	origin	aports_commit	license	upstream_url
+grub4dos	0.4.6a-2020-08-09-0da21fe	grub4dos	-	GPL-2.0-only	https://github.com/chenall/grub4dos/tree/0da21fe
+acl-libs	2.3.2-r1	acl	8bac74716d06c84627ab02d101fd9d2bafd0a34c	LGPL-2.1-or-later AND GPL-2.0-or-later	https://savannah.nongnu.org/projects/acl
+agetty	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+alpine-baselayout	3.7.0-r0	alpine-baselayout	540d8477019887cc6534152e92c3b12676e35d7b	GPL-2.0-only	https://git.alpinelinux.org/cgit/aports/tree/main/alpine-baselayout
+alpine-baselayout-data	3.7.0-r0	alpine-baselayout	540d8477019887cc6534152e92c3b12676e35d7b	GPL-2.0-only	https://git.alpinelinux.org/cgit/aports/tree/main/alpine-baselayout
+alpine-keys	2.5-r0	alpine-keys	6d473fb38effb2389f567b29fb7eb27039b3a279	MIT	https://alpinelinux.org
+alpine-release	3.22.8-r0	alpine-base	dd94d896d312c363b34d0f13970fde25def57bb1	MIT	https://alpinelinux.org
+apk-tools	2.14.13-r0	apk-tools	32e10bb0f3fd549bd1cfd9fa90d4761639a2e12e	GPL-2.0-only	https://gitlab.alpinelinux.org/alpine/apk-tools
+blkid	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	LGPL-1.0-only	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+busybox	1.37.0-r20	busybox	2e97d754a30d558f15524b8e422303c8a96832df	GPL-2.0-only	https://busybox.net/
+busybox-binsh	1.37.0-r20	busybox	2e97d754a30d558f15524b8e422303c8a96832df	GPL-2.0-only	https://busybox.net/
+ca-certificates-bundle	20261020-r0	ca-certificates	ce7bff87478cd936f5b7031ce822b02d4fdd313a	MPL-2.0 AND MIT	https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/
+cfdisk	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+coreutils	9.7-r1	coreutils	2abbae31ddb4265cfa2a71e0a8fe12edde904cf2	GPL-3.0-or-later	https://www.gnu.org/software/coreutils/
+coreutils-env	9.7-r1	coreutils	2abbae31ddb4265cfa2a71e0a8fe12edde904cf2	GPL-3.0-or-later	https://www.gnu.org/software/coreutils/
+coreutils-fmt	9.7-r1	coreutils	2abbae31ddb4265cfa2a71e0a8fe12edde904cf2	GPL-3.0-or-later	https://www.gnu.org/software/coreutils/
+coreutils-sha512sum	9.7-r1	coreutils	2abbae31ddb4265cfa2a71e0a8fe12edde904cf2	GPL-3.0-or-later	https://www.gnu.org/software/coreutils/
+cryptsetup-libs	2.7.5-r1	cryptsetup	d63289c555dc047e5c39fcff691770ce9743b464	GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception	https://gitlab.com/cryptsetup/cryptsetup
+device-mapper-libs	2.03.32-r0	lvm2	cac22b1b3bd0fb3cda7e0d7d9d011f1fa5512dfd	GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause	https://sourceware.org/lvm2/
+dmesg	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+findmnt	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+flock	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	MIT	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+fstrim	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+fuse3-libs	3.16.2-r1	fuse3	e32325257af4456ef2166b64d73807b3420b39b1	GPL-2.0-only AND LGPL-2.1-only	https://github.com/libfuse/libfuse
+hexdump	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	BSD-4-Clause-UC	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+json-c	0.18-r1	json-c	fe078081479c2be15581196ce067bac15406a5d0	MIT	https://github.com/json-c/json-c/wiki
+kmod	34.2-r0	kmod	0f8b0736b11ab01346f98ccd73fb356050abedb6	GPL-2.0-or-later	http://git.kernel.org/?p=utils/kernel/kmod/kmod.git;a=summary
+kmod-libs	34.2-r0	kmod	0f8b0736b11ab01346f98ccd73fb356050abedb6	LGPL-2.1-or-later	http://git.kernel.org/?p=utils/kernel/kmod/kmod.git;a=summary
+lddtree	1.27-r0	lddtree	007305e7880a70d5c804019aa3da115da732776b	GPL-2.0-only	https://github.com/ncopa/lddtree
+libapk2	2.14.13-r0	apk-tools	32e10bb0f3fd549bd1cfd9fa90d4761639a2e12e	GPL-2.0-only	https://gitlab.alpinelinux.org/alpine/apk-tools
+libattr	2.5.2-r2	attr	40760f1909b662e8b9065217452a1782bad3dab1	LGPL-2.1-or-later	https://savannah.nongnu.org/projects/attr
+libblkid	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	LGPL-2.1-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+libcap-ng	0.8.5-r0	libcap-ng	eca5824ffb9bd4158a839862d2e760724bf38b37	GPL-2.0-or-later AND LGPL-2.1-or-later	https://people.redhat.com/sgrubb/libcap-ng/index.html
+libcrypto3	3.5.9-r0	openssl	b6d0d5c5639c0034e9073c39e9ff139e28e71818	Apache-2.0	https://www.openssl.org/
+libeconf	0.6.3-r0	libeconf	1e0aa723fba50417893fe5f6cf72f76d044b8192	MIT	https://github.com/openSUSE/libeconf
+libfdisk	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	LGPL-2.1-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+libmount	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	LGPL-2.1-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+libncursesw	6.5_p20250503-r0	ncurses	3fefbe8dda8b3e85458edb190e2f3a69ad16035c	X11	https://invisible-island.net/ncurses/
+libsmartcols	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	LGPL-2.1-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+libssl3	3.5.9-r0	openssl	b6d0d5c5639c0034e9073c39e9ff139e28e71818	Apache-2.0	https://www.openssl.org/
+libuuid	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	BSD-3-Clause	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+linux-pam	1.7.0-r4	linux-pam	072d73e00ef00a23919c2a7620056670b04cda2a	BSD-3-Clause	https://www.kernel.org/pub/linux/libs/pam
+linux-virt	6.12.120-r0	linux-lts	a1ed2181de93e7d9d87e925beea7bf3ec72d04a0	GPL-2.0-only	https://www.kernel.org
+logger	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	BSD-4-Clause-UC	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+losetup	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+lsblk	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+lscpu	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+mcookie	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+mdev-conf	4.8-r0	mdev-conf	d92b19909d7b8e4061da5ceea5f0acc8ee83e32d	MIT	https://gitlab.alpinelinux.org/alpine/mdev-conf
+mkinitfs	3.12.0-r0	mkinitfs	b8e5b649721d57677c1b49af92a65bb9f2aba094	GPL-2.0-only	https://gitlab.alpinelinux.org/alpine/mkinitfs
+mount	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+musl	1.2.5-r13	musl	ddaf59b84bc6983a37d6e24d2210c2c4791642bb	MIT	https://musl.libc.org/
+musl-utils	1.2.5-r13	musl	ddaf59b84bc6983a37d6e24d2210c2c4791642bb	MIT AND BSD-2-Clause AND GPL-2.0-or-later	https://musl.libc.org/
+ncurses-terminfo-base	6.5_p20250503-r0	ncurses	3fefbe8dda8b3e85458edb190e2f3a69ad16035c	X11	https://invisible-island.net/ncurses/
+ntfs-3g	2026.2.25-r0	ntfs-3g	6f3000f833913a9e7a004f8996ad86dd55af17b4	GPL-2.0-only	https://www.tuxera.com/company/open-source/
+ntfs-3g-libs	2026.2.25-r0	ntfs-3g	6f3000f833913a9e7a004f8996ad86dd55af17b4	GPL-2.0-only	https://www.tuxera.com/company/open-source/
+partx	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+runuser	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+scanelf	1.3.8-r1	pax-utils	9818c555f344e3085d0dd1f3d917d8e23e244cb1	GPL-2.0-only	https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities
+setarch	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+setpriv	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+sfdisk	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-1.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+skalibs-libs	2.14.4.0-r0	skalibs	b9c5072464571b09666b65869410ee3d40d2ebb2	ISC	https://skarnet.org/software/skalibs/
+ssl_client	1.37.0-r20	busybox	2e97d754a30d558f15524b8e422303c8a96832df	GPL-2.0-only	https://busybox.net/
+umount	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+util-linux	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+util-linux-misc	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+utmps-libs	0.1.3.1-r0	utmps	b8ca1510561d9fa9594fd4e3b5223d7749e6da0a	ISC	https://skarnet.org/software/utmps/
+uuidgen	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-1.0-only	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+wimlib	1.14.4-r0	wimlib	400985d5488b971bbded62fd4a1e90e1080aa37c	GPL-3.0-or-later	https://wimlib.net/
+wipefs	2.41.6-r1	util-linux	b91fb14e28957c6f5a13c02eb9ec136c82ebd50e	GPL-2.0-or-later	https://git.kernel.org/cgit/utils/util-linux/util-linux.git
+xz-libs	5.8.4-r0	xz	4ad8da6dc8e2b7ed46653b9844835babc3a166ae	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	https://tukaani.org/xz/
+zlib	1.3.2-r1	zlib	121fc97db0e7c59db704891b6d7ef83ae5df2cc2	Zlib	https://zlib.net/
+zstd-libs	1.6.0-r1	zstd	6976715f48fa7f64eff750fa550f4047844b521a	BSD-3-Clause OR GPL-2.0-or-later	https://facebook.github.io/zstd/

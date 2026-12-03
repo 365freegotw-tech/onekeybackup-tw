@@ -1,0 +1,13 @@
+#!/bin/sh
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+modprobe ata_piix 2>/dev/null || :
+modprobe ahci 2>/dev/null || :
+modprobe sd_mod 2>/dev/null || :
+modprobe fuse 2>/dev/null || :
+mdev -s
+mkdir -p /run /mnt/system /mnt/data
+echo 'OneKeyBackup TW XP32 offline environment'
+exec /bin/sh /usr/local/bin/okb-menu

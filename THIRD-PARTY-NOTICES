@@ -1,0 +1,149 @@
+# THIRD-PARTY-NOTICES — OneKeyBackup TW 簡易版
+
+原創的 cmd、PowerShell、C/C++（包含 `x64/okb-offline.exe`、`x86/okb-offline.exe`、`x86/okb-windows.exe`、`x86/okb-winre-launcher.exe`、`xp/okb-xp-setup.exe`）、Linux 選單與建置腳本由 keelungIT 以 MIT 授權，全文見 `LICENSE`。此聲明不改變下列第三方元件的授權。
+
+## GPL／LGPL／第三方對應原始碼取得方式
+
+本專案於 GitHub Release `v0.1.0` 一併提供完整的對應原始碼封存附件（包含所有 GPL、LGPL、MPL 及全部隨附 Alpine 套件與 grub4dos、wimlib 之精確版本原始碼、Alpine `aports` 建置檔 `APKBUILD`、修補檔與核心組態）：
+
+- **下載網址**：`https://github.com/365freegotw-tech/onekeybackup-tw/releases/download/v0.1.0/OneKeyBackup-TW-third-party-sources-v0.1.0.tar.xz`
+- **檔案大小**：`278129796` bytes
+- **SHA256**：`98af0447581fe562678f505a40d5765414e743b0aeea0d63ee9f93e1f6fd5407`
+
+所有內含原始碼壓縮檔皆取自官方上游或 Alpine 官方 distfiles（`https://distfiles.alpinelinux.org/distfiles/v3.22/`），並依對應 `APKBUILD` 的 `sha512sums` 校驗通過；完整檔案清單與 SHA256 見下方「對應原始碼來源與 SHA256 清單」以及封存檔內的 `SOURCES-SHA256SUMS.txt`。
+
+## 隨包二進位與精確版本說明
+
+- **XP `grldr`**：grub4dos `0.4.6a-2020-08-09-0da21fe`（GPL-2.0-only）。上游來源：`https://github.com/chenall/grub4dos/tree/0da21fe`；原始碼封存 `grub4dos-0.4.6a-2020-08-09-0da21fe.tar.gz`（SHA256：`aec43baa473329ef60640d0d0127ad5f4579a2c520170645220c3801c2248f98`）；二進位下載來源與 SHA256 校驗見 `xp/build-boot.sh`。授權全文見 `licenses/GPL-2.txt`。
+- **XP Linux kernel（`xp/vmlinuz-i686` 與核心模組）**：Alpine `linux-virt 6.12.120-r0`（Linux `6.12.120`，GPL-2.0-only）。上游基礎原始碼 `linux-6.12.tar.xz`（SHA256：`b1a2562be56e42afb3f8489d4c2a7ac472ac23098f1ef1c1e40da601f54625eb`）與修補 `patch-6.12.120.patch.xz`（SHA256：`2a99c96610ef31dbac8f950ff52d8b3f86c3b82dee44d6ee88f9e854168e07cb`）；Alpine `aports` 精確 commit：`a1ed2181de93e7d9d87e925beea7bf3ec72d04a0`（`https://gitlab.alpinelinux.org/alpine/aports/-/tree/a1ed2181de93e7d9d87e925beea7bf3ec72d04a0/main/linux-lts`）。授權全文見 `licenses/GPL-2.txt`。
+- **XP Alpine 3.22.8 x86 initramfs（`xp/initramfs-i686.gz`）**：實際安裝 **73 項套件**（源自 33 個 Alpine `aports` 來源套件；`3.22-stable` 基準 commit `8c003e1d3f7bfcf5d707a2f40b00513a69023fcd`）。逐項精確版本、來源套件、精確 `aports` commit、SPDX 授權與上游網址見下表及 `THIRD-PARTY.tsv`。映像建置步驟見 `xp/build-linux.sh`。
+- **Windows x86 `wimlib-imagex.exe`、`libwim-15.dll`（及 XP initramfs `wimlib 1.14.4-r0`）**：wimlib `1.14.4`。CLI 為 GPL-3.0-or-later；Windows 函式庫可依上游 `COPYING` 採 LGPL-3.0-or-later 雙授權條款。官方原始碼：`https://wimlib.net/downloads/wimlib-1.14.4.tar.gz`（SHA256：`3633db2b6c8b255eb86d3bf3df3059796bd1f08e50b8c9728c7eb66662e51300`）；Alpine `aports` 精確 commit：`400985d5488b971bbded62fd4a1e90e1080aa37c`。上游授權全文與額外聲明見 `licenses/COPYING.txt`、`licenses/COPYING.GPLv3.txt`、`licenses/COPYING.LGPLv3.txt`、`licenses/COPYING.libdivsufsort-lite.txt`。
+- **Windows x64／x86 原創 exe 之靜態編譯器 runtime**：MinGW-w64 `11.0.1` 與 GCC `13.2.0`（Ubuntu 24.04 套件版本），相關授權與 GCC Runtime Library Exception 依各原始碼檔案。取得方式：Ubuntu `apt source mingw-w64`、`apt source gcc-13`；建置命令見 `x64/build.sh`、`x86/build.sh`、`xp/build-windows.sh`。
+- **Microsoft 檔案**：Microsoft WinRE、boot.sdi、Windows 開機檔與 Windows 系統 DLL **均不在此包**；安裝時僅從使用者本機 Windows 複製 WinRE 副本。
+
+## 授權全文與上游版權聲明（`licenses/`）
+
+所有實際隨附第三方元件所涉授權全文及上游版權宣告皆已隨附於 `licenses/` 目錄（共 21 檔）：
+
+- **GPL／LGPL 系列**：`GPL-1.0.txt`、`GPL-2.txt`、`COPYING.GPLv3.txt`、`LGPL-2.0.txt`、`LGPL-2.1.txt`、`COPYING.LGPLv3.txt`、`cryptsetup-OpenSSL-exception.txt`（註：Alpine `util-linux` APKBUILD 對 `blkid` 標記 `LGPL-1.0-only`，上游實際對應 GNU Library GPL v2.0／LGPL-2.1，兩份全文皆已附）。
+- **Apache／MPL 系列**：`Apache-2.0.txt`（OpenSSL `libcrypto3`/`libssl3`）、`MPL-2.0.txt`（Mozilla `ca-certificates-bundle`）。
+- **寬鬆授權（BSD／MIT／ISC／0BSD／X11／Zlib）**：`BSD-1-Clause.txt`、`BSD-2-Clause.txt`、`BSD-3-Clause.txt`、`BSD-4-Clause-UC.txt`、`MIT.txt`、`ISC.txt`、`0BSD.txt`、`X11-ncurses.txt`、`Zlib.txt`、`COPYING.txt`、`COPYING.libdivsufsort-lite.txt`。
+- **各上游版權宣告全文彙整**：`UPSTREAM-COPYRIGHTS.txt`（直接自已驗證原始碼 tarball 萃取 `musl`、`Linux-PAM`、`ncurses`、`zlib`、`zstd`、`skalibs`、`utmps`、`json-c`、`libeconf`、`mdev-conf`、`lvm2`、`util-linux`、`xz`、`grub4dos`、`wimlib`、`OpenSSL`、`Mozilla CA`、`Alpine Linux` 等上游版權與授權聲明）。
+
+## XP 隨附套件完整清單（grub4dos 1 項 + Alpine 73 項套件）
+
+| 套件 | 精確版本 | 來源套件（origin） | Alpine aports commit | 授權標記 | 上游網址 |
+| --- | --- | --- | --- | --- | --- |
+| grub4dos | 0.4.6a-2020-08-09-0da21fe | grub4dos | - | GPL-2.0-only | https://github.com/chenall/grub4dos/tree/0da21fe |
+| acl-libs | 2.3.2-r1 | acl | `8bac74716d06c84627ab02d101fd9d2bafd0a34c` | LGPL-2.1-or-later AND GPL-2.0-or-later | https://savannah.nongnu.org/projects/acl |
+| agetty | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| alpine-baselayout | 3.7.0-r0 | alpine-baselayout | `540d8477019887cc6534152e92c3b12676e35d7b` | GPL-2.0-only | https://git.alpinelinux.org/cgit/aports/tree/main/alpine-baselayout |
+| alpine-baselayout-data | 3.7.0-r0 | alpine-baselayout | `540d8477019887cc6534152e92c3b12676e35d7b` | GPL-2.0-only | https://git.alpinelinux.org/cgit/aports/tree/main/alpine-baselayout |
+| alpine-keys | 2.5-r0 | alpine-keys | `6d473fb38effb2389f567b29fb7eb27039b3a279` | MIT | https://alpinelinux.org |
+| alpine-release | 3.22.8-r0 | alpine-base | `dd94d896d312c363b34d0f13970fde25def57bb1` | MIT | https://alpinelinux.org |
+| apk-tools | 2.14.13-r0 | apk-tools | `32e10bb0f3fd549bd1cfd9fa90d4761639a2e12e` | GPL-2.0-only | https://gitlab.alpinelinux.org/alpine/apk-tools |
+| blkid | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | LGPL-1.0-only | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| busybox | 1.37.0-r20 | busybox | `2e97d754a30d558f15524b8e422303c8a96832df` | GPL-2.0-only | https://busybox.net/ |
+| busybox-binsh | 1.37.0-r20 | busybox | `2e97d754a30d558f15524b8e422303c8a96832df` | GPL-2.0-only | https://busybox.net/ |
+| ca-certificates-bundle | 20261020-r0 | ca-certificates | `ce7bff87478cd936f5b7031ce822b02d4fdd313a` | MPL-2.0 AND MIT | https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/ |
+| cfdisk | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| coreutils | 9.7-r1 | coreutils | `2abbae31ddb4265cfa2a71e0a8fe12edde904cf2` | GPL-3.0-or-later | https://www.gnu.org/software/coreutils/ |
+| coreutils-env | 9.7-r1 | coreutils | `2abbae31ddb4265cfa2a71e0a8fe12edde904cf2` | GPL-3.0-or-later | https://www.gnu.org/software/coreutils/ |
+| coreutils-fmt | 9.7-r1 | coreutils | `2abbae31ddb4265cfa2a71e0a8fe12edde904cf2` | GPL-3.0-or-later | https://www.gnu.org/software/coreutils/ |
+| coreutils-sha512sum | 9.7-r1 | coreutils | `2abbae31ddb4265cfa2a71e0a8fe12edde904cf2` | GPL-3.0-or-later | https://www.gnu.org/software/coreutils/ |
+| cryptsetup-libs | 2.7.5-r1 | cryptsetup | `d63289c555dc047e5c39fcff691770ce9743b464` | GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception | https://gitlab.com/cryptsetup/cryptsetup |
+| device-mapper-libs | 2.03.32-r0 | lvm2 | `cac22b1b3bd0fb3cda7e0d7d9d011f1fa5512dfd` | GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause | https://sourceware.org/lvm2/ |
+| dmesg | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| findmnt | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| flock | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | MIT | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| fstrim | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| fuse3-libs | 3.16.2-r1 | fuse3 | `e32325257af4456ef2166b64d73807b3420b39b1` | GPL-2.0-only AND LGPL-2.1-only | https://github.com/libfuse/libfuse |
+| hexdump | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | BSD-4-Clause-UC | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| json-c | 0.18-r1 | json-c | `fe078081479c2be15581196ce067bac15406a5d0` | MIT | https://github.com/json-c/json-c/wiki |
+| kmod | 34.2-r0 | kmod | `0f8b0736b11ab01346f98ccd73fb356050abedb6` | GPL-2.0-or-later | http://git.kernel.org/?p=utils/kernel/kmod/kmod.git;a=summary |
+| kmod-libs | 34.2-r0 | kmod | `0f8b0736b11ab01346f98ccd73fb356050abedb6` | LGPL-2.1-or-later | http://git.kernel.org/?p=utils/kernel/kmod/kmod.git;a=summary |
+| lddtree | 1.27-r0 | lddtree | `007305e7880a70d5c804019aa3da115da732776b` | GPL-2.0-only | https://github.com/ncopa/lddtree |
+| libapk2 | 2.14.13-r0 | apk-tools | `32e10bb0f3fd549bd1cfd9fa90d4761639a2e12e` | GPL-2.0-only | https://gitlab.alpinelinux.org/alpine/apk-tools |
+| libattr | 2.5.2-r2 | attr | `40760f1909b662e8b9065217452a1782bad3dab1` | LGPL-2.1-or-later | https://savannah.nongnu.org/projects/attr |
+| libblkid | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | LGPL-2.1-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| libcap-ng | 0.8.5-r0 | libcap-ng | `eca5824ffb9bd4158a839862d2e760724bf38b37` | GPL-2.0-or-later AND LGPL-2.1-or-later | https://people.redhat.com/sgrubb/libcap-ng/index.html |
+| libcrypto3 | 3.5.9-r0 | openssl | `b6d0d5c5639c0034e9073c39e9ff139e28e71818` | Apache-2.0 | https://www.openssl.org/ |
+| libeconf | 0.6.3-r0 | libeconf | `1e0aa723fba50417893fe5f6cf72f76d044b8192` | MIT | https://github.com/openSUSE/libeconf |
+| libfdisk | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | LGPL-2.1-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| libmount | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | LGPL-2.1-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| libncursesw | 6.5_p20250503-r0 | ncurses | `3fefbe8dda8b3e85458edb190e2f3a69ad16035c` | X11 | https://invisible-island.net/ncurses/ |
+| libsmartcols | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | LGPL-2.1-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| libssl3 | 3.5.9-r0 | openssl | `b6d0d5c5639c0034e9073c39e9ff139e28e71818` | Apache-2.0 | https://www.openssl.org/ |
+| libuuid | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | BSD-3-Clause | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| linux-pam | 1.7.0-r4 | linux-pam | `072d73e00ef00a23919c2a7620056670b04cda2a` | BSD-3-Clause | https://www.kernel.org/pub/linux/libs/pam |
+| linux-virt | 6.12.120-r0 | linux-lts | `a1ed2181de93e7d9d87e925beea7bf3ec72d04a0` | GPL-2.0-only | https://www.kernel.org |
+| logger | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | BSD-4-Clause-UC | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| losetup | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| lsblk | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| lscpu | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| mcookie | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| mdev-conf | 4.8-r0 | mdev-conf | `d92b19909d7b8e4061da5ceea5f0acc8ee83e32d` | MIT | https://gitlab.alpinelinux.org/alpine/mdev-conf |
+| mkinitfs | 3.12.0-r0 | mkinitfs | `b8e5b649721d57677c1b49af92a65bb9f2aba094` | GPL-2.0-only | https://gitlab.alpinelinux.org/alpine/mkinitfs |
+| mount | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| musl | 1.2.5-r13 | musl | `ddaf59b84bc6983a37d6e24d2210c2c4791642bb` | MIT | https://musl.libc.org/ |
+| musl-utils | 1.2.5-r13 | musl | `ddaf59b84bc6983a37d6e24d2210c2c4791642bb` | MIT AND BSD-2-Clause AND GPL-2.0-or-later | https://musl.libc.org/ |
+| ncurses-terminfo-base | 6.5_p20250503-r0 | ncurses | `3fefbe8dda8b3e85458edb190e2f3a69ad16035c` | X11 | https://invisible-island.net/ncurses/ |
+| ntfs-3g | 2026.2.25-r0 | ntfs-3g | `6f3000f833913a9e7a004f8996ad86dd55af17b4` | GPL-2.0-only | https://www.tuxera.com/company/open-source/ |
+| ntfs-3g-libs | 2026.2.25-r0 | ntfs-3g | `6f3000f833913a9e7a004f8996ad86dd55af17b4` | GPL-2.0-only | https://www.tuxera.com/company/open-source/ |
+| partx | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| runuser | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| scanelf | 1.3.8-r1 | pax-utils | `9818c555f344e3085d0dd1f3d917d8e23e244cb1` | GPL-2.0-only | https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities |
+| setarch | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| setpriv | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| sfdisk | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-1.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| skalibs-libs | 2.14.4.0-r0 | skalibs | `b9c5072464571b09666b65869410ee3d40d2ebb2` | ISC | https://skarnet.org/software/skalibs/ |
+| ssl_client | 1.37.0-r20 | busybox | `2e97d754a30d558f15524b8e422303c8a96832df` | GPL-2.0-only | https://busybox.net/ |
+| umount | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| util-linux | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| util-linux-misc | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| utmps-libs | 0.1.3.1-r0 | utmps | `b8ca1510561d9fa9594fd4e3b5223d7749e6da0a` | ISC | https://skarnet.org/software/utmps/ |
+| uuidgen | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-1.0-only | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| wimlib | 1.14.4-r0 | wimlib | `400985d5488b971bbded62fd4a1e90e1080aa37c` | GPL-3.0-or-later | https://wimlib.net/ |
+| wipefs | 2.41.6-r1 | util-linux | `b91fb14e28957c6f5a13c02eb9ec136c82ebd50e` | GPL-2.0-or-later | https://git.kernel.org/cgit/utils/util-linux/util-linux.git |
+| xz-libs | 5.8.4-r0 | xz | `4ad8da6dc8e2b7ed46653b9844835babc3a166ae` | GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later | https://tukaani.org/xz/ |
+| zlib | 1.3.2-r1 | zlib | `121fc97db0e7c59db704891b6d7ef83ae5df2cc2` | Zlib | https://zlib.net/ |
+| zstd-libs | 1.6.0-r1 | zstd | `6976715f48fa7f64eff750fa550f4047844b521a` | BSD-3-Clause OR GPL-2.0-or-later | https://facebook.github.io/zstd/ |
+
+## 對應原始碼來源與 SHA256 清單（封存於 `OneKeyBackup-TW-third-party-sources-v0.1.0.tar.xz`）
+
+| 來源套件 | 版本 | 原始檔名 | 來源網址（官方上游／Alpine distfiles） | SHA256 |
+| --- | --- | --- | --- | --- |
+| acl | 2.3.2-r1 | `acl/acl-2.3.2.tar.gz` | https://download.savannah.nongnu.org/releases/acl/acl-2.3.2.tar.gz | `5f2bdbad629707aa7d85c623f994aa8a1d2dec55a73de5205bac0bf6058a2f7c` |
+| alpine-baselayout | 3.7.0-r0 | `alpine-baselayout/protocols-6.4` | https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/protocols | `4959498abbadaa1e50894a266f8d0d94500101cfe5b5f09dcad82e9d5bdfab46` |
+| alpine-baselayout | 3.7.0-r0 | `alpine-baselayout/services-6.4` | https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/services | `f6183055fd949f9c53d49ee620f85d0150123ea691d25ed1bba0c641b4ee2f48` |
+| apk-tools | 2.14.13-r0 | `apk-tools/apk-tools-v2.14.13.tar.gz` | https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/v2.14.13/apk-tools-v2.14.13.tar.gz | `d7ff25a692a0c13df4a1421d0582634ccd64c8480da5eddbfb95dad617e67b3c` |
+| attr | 2.5.2-r2 | `attr/attr-2.5.2.tar.gz` | https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz | `39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87` |
+| busybox | 1.37.0-r20 | `busybox/busybox-1.37.0.tar.bz2` | https://busybox.net/downloads/busybox-1.37.0.tar.bz2 | `3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4` |
+| ca-certificates | 20261020-r0 | `ca-certificates/ca-certificates-20261020.tar.bz2` | https://gitlab.alpinelinux.org/alpine/ca-certificates/-/archive/20261020/ca-certificates-20261020.tar.bz2 | `1048bc7f50fa42a6621bc2f8816173f89a0c0098f26dff072bc8fe40af714400` |
+| coreutils | 9.7-r1 | `coreutils/coreutils-9.7.tar.xz` | https://ftp.gnu.org/gnu/coreutils/coreutils-9.7.tar.xz | `e8bb26ad0293f9b5a1fc43fb42ba970e312c66ce92c1b0b16713d7500db251bf` |
+| cryptsetup | 2.7.5-r1 | `cryptsetup/cryptsetup-2.7.5.tar.gz` | https://www.kernel.org/pub/linux/utils/cryptsetup/v2.7/cryptsetup-2.7.5.tar.gz | `f2c6d22e53435de5d35dc9fdc86600d3e5e2227d27970b07a8e6a0f9f7bd42ac` |
+| fuse3 | 3.16.2-r1 | `fuse3/fuse-3.16.2.tar.gz` | https://github.com/libfuse/libfuse/releases/download/fuse-3.16.2/fuse-3.16.2.tar.gz | `f797055d9296b275e981f5f62d4e32e089614fc253d1ef2985851025b8a0ce87` |
+| grub4dos | 0.4.6a-2020-08-09-0da21fe | `grub4dos/grub4dos-0.4.6a-2020-08-09-0da21fe.tar.gz` | https://github.com/chenall/grub4dos/archive/0da21fe.tar.gz | `aec43baa473329ef60640d0d0127ad5f4579a2c520170645220c3801c2248f98` |
+| json-c | 0.18-r1 | `json-c/json-c-0.18.tar.gz` | https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz | `876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724` |
+| kmod | 34.2-r0 | `kmod/kmod-34.2.tar.xz` | https://kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz | `5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54` |
+| lddtree | 1.27-r0 | `lddtree/lddtree-1.27.tar.gz` | https://github.com/ncopa/lddtree/archive/v1.27.tar.gz | `f24b1965f5b353ad93fb2844edcb5ac7c41a7d19faec67694810fa03314ce649` |
+| libcap-ng | 0.8.5-r0 | `libcap-ng/libcap-ng-0.8.5.tar.gz` | https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-0.8.5.tar.gz | `3ba5294d1cbdfa98afaacfbc00b6af9ed2b83e8a21817185dfd844cc8c7ac6ff` |
+| libeconf | 0.6.3-r0 | `libeconf/libeconf-0.6.3.tar.gz` | https://github.com/openSUSE/libeconf/archive/refs/tags/v0.6.3.tar.gz | `98200166785a4d178d30e8b70cfc6296150a6afc900523d6faa242c16039bcd4` |
+| linux-lts | 6.12.120-r0 | `linux-lts/linux-6.12.tar.xz` | https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz | `b1a2562be56e42afb3f8489d4c2a7ac472ac23098f1ef1c1e40da601f54625eb` |
+| linux-lts | 6.12.120-r0 | `linux-lts/patch-6.12.120.patch.xz` | https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.120.xz | `2a99c96610ef31dbac8f950ff52d8b3f86c3b82dee44d6ee88f9e854168e07cb` |
+| linux-pam | 1.7.0-r4 | `linux-pam/Linux-PAM-1.7.0.tar.xz` | https://github.com/linux-pam/linux-pam/releases/download/v1.7.0/Linux-PAM-1.7.0.tar.xz | `57dcd7a6b966ecd5bbd95e1d11173734691e16b68692fa59661cdae9b13b1697` |
+| lvm2 | 2.03.32-r0 | `lvm2/LVM2.2.03.32.tgz` | https://mirrors.kernel.org/sourceware/lvm2/LVM2.2.03.32.tgz | `2917832ddd4e46e593651e022bf122fd267ab5e6f74faee082484388c886d1ad` |
+| mdev-conf | 4.8-r0 | `mdev-conf/mdev-conf-4.8.tar.gz` | https://gitlab.alpinelinux.org/alpine/mdev-conf/-/archive/4.8/mdev-conf-4.8.tar.gz | `e917e294cc3e1175f436a74968416fe8f93a5a8d3c5b7721a6c8f731c4aa7abb` |
+| mkinitfs | 3.12.0-r0 | `mkinitfs/mkinitfs-3.12.0.tar.gz` | https://gitlab.alpinelinux.org/alpine/mkinitfs/-/archive/3.12.0/mkinitfs-3.12.0.tar.gz | `17ed2ad4344bbefd785d0dad77dc2bf04737b4dc45983b9a9ba2dc49f000645a` |
+| musl | 1.2.5-r13 | `musl/musl-1.2.5.tar.gz` | https://musl.libc.org/releases/musl-1.2.5.tar.gz | `a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4` |
+| ncurses | 6.5_p20250503-r0 | `ncurses/ncurses-6.5-20250503.tgz` | https://distfiles.alpinelinux.org/distfiles/v3.22/ncurses-6.5-20250503.tgz | `1d2dfa0c2b07ebb8075e40386467fa1f164b86f43f2380da2d3c35be4d7bbbf8` |
+| ntfs-3g | 2026.2.25-r0 | `ntfs-3g/ntfs-3g_ntfsprogs-2026.2.25.tgz` | https://download.tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.2.25.tgz | `7754f3b32e8baf9c472459b4e9c981e3ae0f5039107cdd8d8201aed0a949008a` |
+| openssl | 3.5.9-r0 | `openssl/openssl-3.5.9.tar.gz` | https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz | `603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a` |
+| pax-utils | 1.3.8-r1 | `pax-utils/pax-utils-1.3.8.tar.xz` | https://dev.gentoo.org/~sam/distfiles/app-misc/pax-utils/pax-utils-1.3.8.tar.xz | `12a168d1aeae2626efdbde3979da88a60ca80bb38e1db565e95ee441ff1d5a0c` |
+| skalibs | 2.14.4.0-r0 | `skalibs/skalibs-2.14.4.0.tar.gz` | https://skarnet.org/software/skalibs/skalibs-2.14.4.0.tar.gz | `0e626261848cc920738f92fd50a24c14b21e30306dfed97b8435369f4bae00a5` |
+| util-linux | 2.41.6-r1 | `util-linux/util-linux-2.41.6.tar.xz` | https://www.kernel.org/pub/linux/utils/util-linux/v2.41/util-linux-2.41.6.tar.xz | `e596083744e746be7d2823b62b43f4418dd7bf56303b4dc09e6fe8112fe3d7ed` |
+| utmps | 0.1.3.1-r0 | `utmps/utmps-0.1.3.1.tar.gz` | https://skarnet.org/software/utmps/utmps-0.1.3.1.tar.gz | `1c4c137ab366f6dc6b81d3a572c997514b64d784bd52e7f9514e6f6f3f1c85b9` |
+| wimlib | 1.14.4-r0 | `wimlib/wimlib-1.14.4.tar.gz` | https://wimlib.net/downloads/wimlib-1.14.4.tar.gz | `3633db2b6c8b255eb86d3bf3df3059796bd1f08e50b8c9728c7eb66662e51300` |
+| xz | 5.8.4-r0 | `xz/xz-5.8.4.tar.gz` | https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4/xz-5.8.4.tar.gz | `b6b34c52e672e810d339db14e0c10b5b6f5f67a30d8d05cdac5d8cb4d82f78d5` |
+| zlib | 1.3.2-r1 | `zlib/zlib-1.3.2.tar.gz` | https://zlib.net/fossils/zlib-1.3.2.tar.gz | `bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16` |
+| zstd | 1.6.0-r1 | `zstd/zstd-1.6.0.tar.gz` | https://github.com/facebook/zstd/archive/v1.6.0.tar.gz | `289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e` |

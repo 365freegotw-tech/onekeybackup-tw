@@ -1,0 +1,10 @@
+timeout 30
+default 0
+
+title OneKeyBackup TW XP32
+find --set-root /OneKeyBackup/boot/vmlinuz-i686
+kernel /OneKeyBackup/boot/vmlinuz-i686 quiet
+initrd /OneKeyBackup/boot/initramfs-i686.gz
+
+title Reboot
+reboot

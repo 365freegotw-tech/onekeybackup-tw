@@ -1,0 +1,71 @@
+#!/bin/sh
+set -eu
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+mkdir -p /mnt/system /mnt/data
+
+die() { echo "ERROR: $*"; read -r _ </dev/console || :; exit 1; }
+device_for() {
+    label=$1
+    matches=$(blkid -t "LABEL=$label" -o device || :)
+    [ "$(printf '%s\n' "$matches" | grep -c '^/dev/' || :)" = 1 ] || die "Expected exactly one NTFS volume labeled $label"
+    printf '%s\n' "$matches"
+}
+system=$(device_for OKB_SYSTEM)
+data=$(device_for OKB_DATA)
+[ "$system" != "$data" ] || die 'System and data volumes are the same'
+[ "$(blkid -s TYPE -o value "$system")" = ntfs ] || die 'System volume is not NTFS'
+[ "$(blkid -s TYPE -o value "$data")" = ntfs ] || die 'Data volume is not NTFS'
+mount -t ntfs-3g -o rw "$data" /mnt/data || die 'Cannot mount data volume'
+mkdir -p /mnt/data/OneKeyBackup/images
+image=/mnt/data/OneKeyBackup/images/system.wim
+while :; do
+    echo
+    echo 'OneKeyBackup TW XP32'
+    echo '1 Backup (new time point)'
+    echo '2 List time points'
+    echo '3 Restore time point'
+    echo '4 Reboot'
+    printf 'Choice: '
+    read -r choice </dev/console || choice=4
+    case "$choice" in
+        1)
+            free=$(df -B1 --output=avail /mnt/data | tail -1 | tr -d ' ')
+            used=$(mount -t ntfs-3g -o ro "$system" /mnt/system && df -B1 --output=used /mnt/system | tail -1 | tr -d ' ') || die 'Cannot read system volume'
+            umount /mnt/system
+            required=$(( (used * 11 + 9) / 10 ))
+            [ "$free" -ge "$required" ] || { echo "Insufficient D free space: $free < $required bytes"; continue; }
+            now=$(date -u +%Y%m%dT%H%M%SZ)
+            start=$(date +%s)
+            if [ -f "$image" ]; then
+                wimlib-imagex append "$system" "$image" "$now" --check || die 'Append failed'
+            else
+                wimlib-imagex capture "$system" "$image" "$now" --check || die 'Capture failed'
+            fi
+            wimlib-imagex verify "$image" || die 'WIM verification failed'
+            end=$(date +%s)
+            bytes=$(stat -c %s "$image")
+            echo "PASS: elapsed=$((end-start))s WIM=$bytes bytes"
+            ;;
+        2) [ -f "$image" ] && wimlib-imagex info "$image" || echo 'No time points yet' ;;
+        3)
+            [ -f "$image" ] || { echo 'No time points yet'; continue; }
+            wimlib-imagex info "$image"
+            printf 'Index to restore: '
+            read -r index </dev/console
+            case "$index" in ''|*[!0-9]*) echo 'Invalid index'; continue;; esac
+            [ "$index" -ge 1 ] && [ "$index" -le "$(wimlib-imagex info "$image" | sed -n 's/^Image Count: *//p' | head -1)" ] || { echo 'Index out of range'; continue; }
+            printf 'Type RESTORE to erase C files: '
+            read -r confirm </dev/console
+            [ "$confirm" = RESTORE ] || { echo 'Cancelled'; continue; }
+            wimlib-imagex verify "$image" || die 'WIM verification failed'
+            mount -t ntfs-3g -o rw "$system" /mnt/system || die 'Cannot mount system volume'
+            find /mnt/system -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + || die 'Cannot clear system volume'
+            umount /mnt/system || die 'Cannot unmount system volume'
+            wimlib-imagex apply "$image" "$index" "$system" || die 'Apply failed; keep offline environment available'
+            echo 'Restore finished. Reboot to Windows and verify.'
+            ;;
+        4) sync; reboot -f ;;
+        *) echo 'Invalid choice' ;;
+    esac
+done
