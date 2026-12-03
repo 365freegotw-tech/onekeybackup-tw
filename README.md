@@ -1,10 +1,16 @@
 # OneKeyBackup TW 簡易版
 
+官方網站：[keelungit.com/onekeybackup-tw](https://keelungit.com/onekeybackup-tw/)（使用說明、下載、常見問題）
+
 Windows 開機前離線備份 C 槽、可保存多個時間點、隨時還原。
 
 **D 槽可在 C 槽的同一顆硬碟，也可在另一顆硬碟。** Windows 7／10／11 的離線開機檔放在 `C:\OneKeyBackup\boot\`；備份映像、任務、結果與修復複本放在 D 槽。
 
 作者：keelungIT。原創程式以 MIT 授權；隨附第三方元件依各自授權，詳見 `THIRD-PARTY-NOTICES`。
+
+## 下載
+
+從 [GitHub Releases](https://github.com/365freegotw-tech/onekeybackup-tw/releases) 下載主程式 zip（`OneKeyBackup-TW-simple-v0.1.0.zip`），解壓縮後執行 `OneKeyBackup.cmd`。完整使用說明、SHA256 校驗資訊與常見問題請見[官方網站](https://keelungit.com/onekeybackup-tw/)。
 
 ## 支援與實測
 
