@@ -1,12 +1,12 @@
-# THIRD-PARTY-NOTICES — OneKeyBackup TW 簡易版
+# THIRD-PARTY-NOTICES — OneKeyBackup TW
 
-原創的 cmd、PowerShell、C/C++（包含 `x64/okb-offline.exe`、`x86/okb-offline.exe`、`x86/okb-windows.exe`、`x86/okb-winre-launcher.exe`、`xp/okb-xp-setup.exe`）、Linux 選單與建置腳本由 keelungIT 以 MIT 授權，全文見 `LICENSE`。此聲明不改變下列第三方元件的授權。
+原創的 cmd、PowerShell、C#、C/C++（包含 `x64/okb-offline.exe`、`x86/okb-offline.exe`、`x86/okb-windows.exe`、`x86/okb-winre-launcher.exe`、`xp/okb-xp-setup.exe`）、WinForms 視窗版、原生視窗啟動器、Linux 選單與建置腳本由 keelungIT 以 MIT 授權，全文見 `LICENSE`。此聲明不改變下列第三方元件的授權。
 
 ## GPL／LGPL／第三方對應原始碼取得方式
 
-本專案於 GitHub Release `v0.1.0` 一併提供完整的對應原始碼封存附件（包含所有 GPL、LGPL、MPL 及全部隨附 Alpine 套件與 grub4dos、wimlib 之精確版本原始碼、Alpine `aports` 建置檔 `APKBUILD`、修補檔與核心組態）：
+本專案於 GitHub Release `v0.2.0` 一併提供完整的對應原始碼封存附件（包含所有 GPL、LGPL、MPL 及全部隨附 Alpine 套件與 grub4dos、wimlib 之精確版本原始碼、Alpine `aports` 建置檔 `APKBUILD`、修補檔與核心組態）：
 
-- **下載網址**：`https://github.com/365freegotw-tech/onekeybackup-tw/releases/download/v0.1.0/OneKeyBackup-TW-third-party-sources-v0.1.0.tar.xz`
+- **下載網址**：`https://github.com/365freegotw-tech/onekeybackup-tw/releases/download/v0.2.0/OneKeyBackup-TW-third-party-sources-v0.2.0.tar.xz`
 - **檔案大小**：`278129796` bytes
 - **SHA256**：`98af0447581fe562678f505a40d5765414e743b0aeea0d63ee9f93e1f6fd5407`
 
@@ -19,6 +19,7 @@
 - **XP Alpine 3.22.8 x86 initramfs（`xp/initramfs-i686.gz`）**：實際安裝 **73 項套件**（源自 33 個 Alpine `aports` 來源套件；`3.22-stable` 基準 commit `8c003e1d3f7bfcf5d707a2f40b00513a69023fcd`）。逐項精確版本、來源套件、精確 `aports` commit、SPDX 授權與上游網址見下表及 `THIRD-PARTY.tsv`。映像建置步驟見 `xp/build-linux.sh`。
 - **Windows x86 `wimlib-imagex.exe`、`libwim-15.dll`（及 XP initramfs `wimlib 1.14.4-r0`）**：wimlib `1.14.4`。CLI 為 GPL-3.0-or-later；Windows 函式庫可依上游 `COPYING` 採 LGPL-3.0-or-later 雙授權條款。官方原始碼：`https://wimlib.net/downloads/wimlib-1.14.4.tar.gz`（SHA256：`3633db2b6c8b255eb86d3bf3df3059796bd1f08e50b8c9728c7eb66662e51300`）；Alpine `aports` 精確 commit：`400985d5488b971bbded62fd4a1e90e1080aa37c`。上游授權全文與額外聲明見 `licenses/COPYING.txt`、`licenses/COPYING.GPLv3.txt`、`licenses/COPYING.LGPLv3.txt`、`licenses/COPYING.libdivsufsort-lite.txt`。
 - **Windows x64／x86 原創 exe 之靜態編譯器 runtime**：MinGW-w64 `11.0.1` 與 GCC `13.2.0`（Ubuntu 24.04 套件版本），相關授權與 GCC Runtime Library Exception 依各原始碼檔案。取得方式：Ubuntu `apt source mingw-w64`、`apt source gcc-13`；建置命令見 `x64/build.sh`、`x86/build.sh`、`xp/build-windows.sh`。
+- **視窗字型 `gui/ui-font.ttf`**：以 Noto Sans TC 400 製作的靜態更名字型 OKBTW UI，採 SIL Open Font License 1.1。版權與授權全文見 `gui/FONT-LICENSE.txt`，來源及校驗資料見 `gui/build-font.py`。
 - **Microsoft 檔案**：Microsoft WinRE、boot.sdi、Windows 開機檔與 Windows 系統 DLL **均不在此包**；安裝時僅從使用者本機 Windows 複製 WinRE 副本。
 
 ## 授權全文與上游版權聲明（`licenses/`）
@@ -109,7 +110,7 @@
 | zlib | 1.3.2-r1 | zlib | `121fc97db0e7c59db704891b6d7ef83ae5df2cc2` | Zlib | https://zlib.net/ |
 | zstd-libs | 1.6.0-r1 | zstd | `6976715f48fa7f64eff750fa550f4047844b521a` | BSD-3-Clause OR GPL-2.0-or-later | https://facebook.github.io/zstd/ |
 
-## 對應原始碼來源與 SHA256 清單（封存於 `OneKeyBackup-TW-third-party-sources-v0.1.0.tar.xz`）
+## 對應原始碼來源與 SHA256 清單（封存於 `OneKeyBackup-TW-third-party-sources-v0.2.0.tar.xz`）
 
 | 來源套件 | 版本 | 原始檔名 | 來源網址（官方上游／Alpine distfiles） | SHA256 |
 | --- | --- | --- | --- | --- |
