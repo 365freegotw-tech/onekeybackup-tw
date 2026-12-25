@@ -4,9 +4,9 @@
 
 ## GPL／LGPL／第三方對應原始碼取得方式
 
-本專案於 GitHub Release `v0.2.0` 一併提供完整的對應原始碼封存附件（包含所有 GPL、LGPL、MPL 及全部隨附 Alpine 套件與 grub4dos、wimlib 之精確版本原始碼、Alpine `aports` 建置檔 `APKBUILD`、修補檔與核心組態）：
+本專案於 GitHub Release `v0.3.0` 一併提供完整的對應原始碼封存附件（包含所有 GPL、LGPL、MPL 及全部隨附 Alpine 套件與 grub4dos、wimlib 之精確版本原始碼、Alpine `aports` 建置檔 `APKBUILD`、修補檔與核心組態）：
 
-- **下載網址**：`https://github.com/365freegotw-tech/onekeybackup-tw/releases/download/v0.2.0/OneKeyBackup-TW-third-party-sources-v0.2.0.tar.xz`
+- **下載網址**：`https://github.com/365freegotw-tech/onekeybackup-tw/releases/download/v0.3.0/OneKeyBackup-TW-third-party-sources-v0.3.0.tar.xz`
 - **檔案大小**：`278129796` bytes
 - **SHA256**：`98af0447581fe562678f505a40d5765414e743b0aeea0d63ee9f93e1f6fd5407`
 
@@ -110,7 +110,7 @@
 | zlib | 1.3.2-r1 | zlib | `121fc97db0e7c59db704891b6d7ef83ae5df2cc2` | Zlib | https://zlib.net/ |
 | zstd-libs | 1.6.0-r1 | zstd | `6976715f48fa7f64eff750fa550f4047844b521a` | BSD-3-Clause OR GPL-2.0-or-later | https://facebook.github.io/zstd/ |
 
-## 對應原始碼來源與 SHA256 清單（封存於 `OneKeyBackup-TW-third-party-sources-v0.2.0.tar.xz`）
+## 對應原始碼來源與 SHA256 清單（封存於 `OneKeyBackup-TW-third-party-sources-v0.3.0.tar.xz`）
 
 | 來源套件 | 版本 | 原始檔名 | 來源網址（官方上游／Alpine distfiles） | SHA256 |
 | --- | --- | --- | --- | --- |
