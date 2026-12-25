@@ -54,6 +54,8 @@ try {
  New-Item "$imageMount\OKB" -ItemType Directory -Force|Out-Null
  Copy-Item C:\test\okb-offline.exe "$imageMount\OKB\okb-offline.exe"
  Copy-Item C:\test\start-okb.cmd "$imageMount\OKB\start-okb.cmd"
+ # 介面字型為選用檔：缺少或複製失敗時改用系統字型，不影響安裝。
+ foreach($font in 'C:\test\ui-font.ttf',(Join-Path $PSScriptRoot 'ui-font.ttf'),(Join-Path $PSScriptRoot '..\gui\ui-font.ttf')){if(Test-Path $font){try{Copy-Item $font "$imageMount\OKB\ui-font.ttf"}catch{Write-Host '介面字型未加入，將使用系統字型。'};break}}
  Copy-Item C:\test\winpeshl.ini "$imageMount\Windows\System32\winpeshl.ini" -Force
  Native dism @('/Unmount-Image',"/MountDir:$imageMount",'/Commit','/CheckIntegrity','/English')
  $wimMounted=$false

@@ -80,6 +80,8 @@ try {
   foreach ($f in "okb-offline.exe", "wimlib-imagex.exe", "libwim-15.dll", "okb-winre-launcher.exe") {
     Copy-Item "C:\test\$f" "$mount\OKB\$f"
   }
+  # 介面字型為選用檔：缺少或複製失敗時改用系統字型，不影響安裝。
+  foreach($font in 'C:\test\ui-font.ttf','C:\test\gui\ui-font.ttf'){if(Test-Path $font){try{Copy-Item $font "$mount\OKB\ui-font.ttf"}catch{Write-Host '介面字型未加入，將使用系統字型。'};break}}
   $wini = "$mount\Windows\System32\winpeshl.ini"
   if (Test-Path $wini) { & takeown /f $wini | Out-Null; & icacls $wini /grant "*S-1-5-18:F" /grant "*S-1-5-32-544:F" | Out-Null; & attrib -r -s -h $wini }
   @("[LaunchApp]", "AppPath=X:\OKB\okb-winre-launcher.exe") | Set-Content $wini -Encoding ASCII -Force

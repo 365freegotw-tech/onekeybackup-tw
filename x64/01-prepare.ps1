@@ -64,6 +64,8 @@ try {
  New-Item "$m\OKB" -ItemType Directory -Force|Out-Null
  Copy-Item "$root\boot\okb-offline.exe" "$m\OKB\okb-offline.exe"
  Copy-Item C:\test\start-okb.cmd "$m\OKB\start-okb.cmd"
+ # 介面字型為選用檔：缺少或複製失敗時改用系統字型，不影響安裝。
+ foreach($font in 'C:\test\ui-font.ttf',(Join-Path $PSScriptRoot 'ui-font.ttf'),(Join-Path $PSScriptRoot '..\gui\ui-font.ttf')){if(Test-Path $font){try{Copy-Item $font "$m\OKB\ui-font.ttf"}catch{Write-Host '介面字型未加入，將使用系統字型。'};break}}
  Copy-Item C:\test\winpeshl.ini "$m\Windows\System32\winpeshl.ini" -Force
  Native dism @("/Image:$m",'/Get-Packages','/English')
  Native dism @('/Unmount-Image',"/MountDir:$m",'/Commit','/CheckIntegrity','/English')
