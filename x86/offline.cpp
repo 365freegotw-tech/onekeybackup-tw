@@ -54,7 +54,7 @@ static S hash(const S& path){ BCRYPT_ALG_HANDLE a=0;BCRYPT_HASH_HANDLE h=0;requi
 static void childLine(const S& s){S line=stamp()+L" | "+s+L"\r\n";okbui::text(line);if(!logpath.empty())try{write(logpath,utf8(line),true);}catch(const std::exception&){}}
 static DWORD run(const S& exe,const S& args){ S cmd=quote(exe)+L" "+args;log(L"RUN "+cmd);DWORD rc=1;
  if(okbui::active()){S name=okbui::leaf(exe);bool imaging=equal(name,L"dism.exe")||equal(name,L"wimlib-imagex.exe");
-  okbui::Operation op(L"正在執行 "+name,imaging&&(args.find(L"/CaptureDir:")!=S::npos||args.find(L"capture ")==0||args.find(L"append ")==0));
+  okbui::Operation op(L"正在執行 "+name,imaging?okbprog::workOf(args):okbui::Work::Other);
   require(okbui::runCaptured(exe,cmd,okbui::percent,childLine,rc,imaging),"CreateProcess failed");
  }else{STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};require(CreateProcessW(exe.c_str(),cmd.data(),0,0,TRUE,0,0,0,&si,&pi),"CreateProcess failed");CloseHandle(pi.hThread);WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&rc);CloseHandle(pi.hProcess);}
  log(L"EXIT "+num(rc));return rc;}
@@ -118,6 +118,7 @@ try{
    okbui::stage(6,L"安全寫入並完成確認");okbui::unwatch(); // no poll may hold the files during the commit
    DeleteFileW((root+L"\\scratch\\fault-fill.bin").c_str());
    require(MoveFileExW(stage.c_str(),image.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH),"atomic WIM commit failed");
+   okbui::disks(describe(source,L"系統槽"),root+L"（"+okbui::capacity(root,true)+L"）"); // the replaced image has released its space
    okbui::fileText(okbprog::formatBytes((double)n));okbui::check(okbui::Check::Passed,S(L"已通過（")+S(oldWinRE?L"wimlib":L"DISM")+L" 完整性確認，SHA-256 校驗碼已產生）");
    done=L"系統備份已完成";facts={L"完整性驗證：通過（映像寫入驗證與結構檢查）",L"映像時間點數量："+num(before+1),L"SHA-256 前 16 碼："+sha.substr(0,16),L"最終備份檔大小："+okbprog::formatBytes((double)n)};
   }catch(...){okbui::unwatch();DeleteFileW((root+L"\\scratch\\fault-fill.bin").c_str());DeleteFileW(stage.c_str());if(old)log(L"SHA256 original-after-failure="+hash(image));throw;}
@@ -144,6 +145,7 @@ try{
   require(exists(src+L"Windows\\System32\\winload.exe"),"restored loader missing");
   restoreBootFiles(src);
   log(L"MBR identity preserved "+partition(source)+L"; boot partition and original BCD retained.");
+  okbui::disks(image+L"（時間點 #"+ix+L"｜"+okbui::capacity(root,true)+L"）",S(1,source)+L":\\（系統槽｜"+okbui::usage(src)+L"）");
  }
  else require(false,"unknown task action");
  result(true,"completed");MoveFileExW(running.c_str(),(root+L"\\results\\"+id+L".task.ini").c_str(),MOVEFILE_WRITE_THROUGH);okbui::unwatch();log(L"PASS; rebooting to Windows in 20 seconds");leaveSuccess(done,facts);return 0;

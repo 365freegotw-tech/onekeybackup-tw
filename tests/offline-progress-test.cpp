@@ -69,5 +69,20 @@ int main(){
  check(formatPercent(34.5)==L"34.5%"&&formatPercent(99.99)==L"99.9%"&&formatPercent(100)==L"100.0%"&&formatPercent(0.1)==L"0.1%","format: percentage never rounds up to 100");
  check(formatClock(258)==L"00:04:18"&&formatEta(450)==L"約 7 分 30 秒"&&formatEta(3)==L"不到 10 秒"&&formatEta(3900)==L"約 1 小時 5 分"&&formatEta(120)==L"約 2 分鐘","format: times");
  check(formatBytes(142.5*1048576)==L"142.5 MB"&&formatBytes(0)==L"0 B","format: sizes");
+
+ // Power state wording
+ {Text r=L"正在重新開機";bool never=true;
+  for(bool automatic:{true,false})for(bool paused:{true,false})for(int left:{20,1,0,-1})
+   for(const Text& t:{rebootLabel(Choice::Shutdown,automatic,paused,left),shutdownLabel(Choice::Shutdown),powerBanner(Choice::Shutdown)})if(t.find(r)!=Text::npos)never=false;
+  check(never,"power: shutdown never says restarting");}
+ check(rebootLabel(Choice::Shutdown,true,true,9)==L"立即重新開機"&&shutdownLabel(Choice::Shutdown)==L"正在安全關機…"&&powerBanner(Choice::Shutdown)==L"正在安全關機，請稍候…","power: shutdown wording");
+ check(rebootLabel(Choice::Reboot,true,false,0)==L"正在重新開機…"&&rebootLabel(Choice::Reboot,false,false,0)==L"正在重新開機…"&&shutdownLabel(Choice::Reboot)==L"安全關機"&&powerBanner(Choice::Reboot)==L"正在重新開機，請稍候…","power: restart wording");
+ check(rebootLabel(Choice::None,true,false,18)==L"立即重新開機（18 秒後自動重開）"&&rebootLabel(Choice::None,true,false,-1)==L"立即重新開機（0 秒後自動重開）"&&rebootLabel(Choice::None,true,true,18)==L"立即重新開機（倒數已暫停）"&&rebootLabel(Choice::None,false,false,0)==L"重新開機"&&shutdownLabel(Choice::None)==L"安全關機"&&powerBanner(Choice::None).empty(),"power: nothing chosen yet");
+ // Activity wording follows the work really being done
+ check(workOf(L"/Capture-Image /Compress:fast /ImageFile:\"D:\\a.wim\" /CaptureDir:\"C:\\\\\"")==Work::Capture&&workOf(L"/Append-Image /ImageFile:\"D:\\a.wim\" /CaptureDir:\"C:\\\\\"")==Work::Capture&&workOf(L"capture \"C:\\\\\" x")==Work::Capture&&workOf(L"append \"C:\\\\\" x")==Work::Capture,"activity: backup commands");
+ check(workOf(L"/Apply-Image /ImageFile:\"D:\\a.wim\" /Index:1 /ApplyDir:\"C:\\\\\"")==Work::Apply&&workOf(L"apply \"D:\\a.wim\" 1 \"C:\\\\\" --check")==Work::Apply,"activity: restore commands");
+ check(workOf(L"/s \"D:\\format.txt\"")==Work::Other&&workOf(L"/Get-WimInfo /WimFile:\"D:\\a.wim\"")==Work::Other&&workOf(L"verify \"D:\\a.wim\"")==Work::Other&&workOf(L"")==Work::Other,"activity: other commands");
+ check(activityText(Work::Capture)==L"正在分析／壓縮系統檔案…"&&activityText(Work::Apply)==L"正在解析／寫入系統檔案…"&&activityText(Work::Other)==L"正在處理磁碟與系統設定…","activity: wording");
+ check(captureLine(true,L"ignored")==L"CAPTURE mode=conpty"&&captureLine(false,L"conpty-unavailable")==L"CAPTURE mode=pipe (reason=conpty-unavailable)","capture: diagnostic line");
  printf("TOTAL %d passed, %d failed\n",passed,failed);return failed!=0;
 }

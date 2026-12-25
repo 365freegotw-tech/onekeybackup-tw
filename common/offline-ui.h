@@ -16,7 +16,7 @@ using S=std::wstring;
 using U=unsigned long long;
 enum class Action{Unknown,Backup,Restore,Inventory};
 enum class End{Running,Success,Failure,Destroyed,NoTask};
-enum class Choice{None,Reboot,Shutdown};
+using okbprog::Choice;using okbprog::Work;
 enum class Check{Waiting,Busy,Passed,Failed};
 
 class Lock{CRITICAL_SECTION& c;public:explicit Lock(CRITICAL_SECTION& x):c(x){EnterCriticalSection(&c);}~Lock(){LeaveCriticalSection(&c);}Lock(const Lock&)=delete;Lock& operator=(const Lock&)=delete;};
@@ -25,7 +25,7 @@ struct Shared{
  S stage=L"正在準備離線環境",detail,headline;std::vector<S> summary;
  S sourceLabel=L"來源磁碟",source=L"正在確認…",targetLabel=L"目的地磁碟",target=L"正在確認…",file=L"尚在建立中…",check=L"待執行";
  Check checkState=Check::Waiting;
- bool operation=false,scanning=false;double percent=-1;okbprog::Eta eta;
+ bool operation=false;Work work=Work::Other;double percent=-1;okbprog::Eta eta;
  HANDLE child=0;unsigned sequence=0;U bytes=0;
  S heartbeat=L"程式已啟動，正在讀取狀態…";bool lively=true;
  U started=0,finished=0;int remaining=0;bool paused=false;
@@ -52,13 +52,13 @@ static void stageText(const S& title){change([&](Shared& s){s.stage=title;});}
 static void check(Check c,const S& text){change([&](Shared& s){s.checkState=c;s.check=text;});}
 static void disks(const S& source,const S& target){change([&](Shared& s){s.source=source;s.target=target;});}
 static void fileText(const S& t){change([&](Shared& s){s.file=t;});}
-static void begin(const S& detail,bool scanning=false){change([&](Shared& s){s.operation=true;s.scanning=scanning;s.detail=detail;s.percent=-1;s.bytes=0;s.sequence++;s.eta.reset(seconds());});}
+static void begin(const S& detail,Work work=Work::Other){change([&](Shared& s){s.operation=true;s.work=work;s.detail=detail;s.percent=-1;s.bytes=0;s.sequence++;s.eta.reset(seconds());});}
 static void percent(double p){change([&](Shared& s){
  if(s.percent>=0&&p<s.percent&&p>=s.percent-5)return; // transient repaint, not a new pass
  s.percent=p;s.eta.update(seconds(),p);});}
 static void bytes(U done,U total){if(!uiActive)return;change([&](Shared& s){s.bytes=done;});if(total)percent(done>=total?100.0:100.0*(double)done/(double)total);}
-static void end(){change([&](Shared& s){s.operation=false;s.scanning=false;s.child=0;s.percent=-1;s.bytes=0;s.sequence++;});}
-struct Operation{explicit Operation(const S& d,bool scanning=false){begin(d,scanning);}~Operation(){end();}Operation(const Operation&)=delete;Operation& operator=(const Operation&)=delete;};
+static void end(){change([&](Shared& s){s.operation=false;s.work=Work::Other;s.child=0;s.percent=-1;s.bytes=0;s.sequence++;});}
+struct Operation{explicit Operation(const S& d,Work work=Work::Other){begin(d,work);}~Operation(){end();}Operation(const Operation&)=delete;Operation& operator=(const Operation&)=delete;};
 static void text(const S& line){change([&](Shared& s){
  s.log+=line;
  if(s.log.size()>LOG_LIMIT){size_t cut=s.log.find(L'\n',s.log.size()-LOG_LIMIT*3/4);s.log.erase(0,cut==S::npos?s.log.size()-LOG_LIMIT/2:cut+1);s.logReset=true;s.pendingLog.clear();}
@@ -74,6 +74,11 @@ static S capacity(const S& folder,bool free){
  return free?L"可用空間 "+okbprog::formatBytes((double)f.QuadPart)+L" / 總容量 "+okbprog::formatBytes((double)t.QuadPart)
             :L"已使用 "+okbprog::formatBytes((double)(t.QuadPart-f.QuadPart))+L" / 總容量 "+okbprog::formatBytes((double)t.QuadPart);
 }
+// Used, total and free from one reading, so the three numbers always agree.
+static S usage(const S& folder){
+ ULARGE_INTEGER f,t;if(!GetDiskFreeSpaceExW(folder.c_str(),&f,&t,0))return L"容量無法讀取";
+ return L"已使用 "+okbprog::formatBytes((double)(t.QuadPart-f.QuadPart))+L" / 總容量 "+okbprog::formatBytes((double)t.QuadPart)+L"｜可用空間 "+okbprog::formatBytes((double)f.QuadPart);
+}
 static DWORD CALLBACK copyProgress(LARGE_INTEGER total,LARGE_INTEGER done,LARGE_INTEGER,LARGE_INTEGER,DWORD,DWORD,HANDLE,HANDLE,LPVOID){bytes((U)done.QuadPart,(U)total.QuadPart);return PROGRESS_CONTINUE;}
 
 // Shows the final state and blocks the worker until a button is pressed or the
@@ -87,7 +92,7 @@ static Choice finish(End e,const S& headline,const std::vector<S>& lines,int cou
   DWORD w=WaitForSingleObject(choiceEvent,200);
   if(!uiActive)return Choice::None;
   Lock l(guard);
-  if(w==WAIT_OBJECT_0)return state.choice;
+  if(w==WAIT_OBJECT_0||state.choice!=Choice::None)return state.choice; // a click always beats the countdown
   U now=GetTickCount64();
   if(!countdown||state.paused){tick=now;continue;}
   if(now-tick>=1000){tick+=1000;if(--state.remaining<=0){state.choice=Choice::Reboot;return state.choice;}}
@@ -141,14 +146,15 @@ struct PtyWait{HANDLE process;PseudoConsole console;void (WINAPI* close)(PseudoC
 static DWORD WINAPI ptyWaiter(LPVOID p){PtyWait* w=(PtyWait*)p;WaitForSingleObject(w->process,INFINITE);w->close(w->console);CloseHandle(w->process);delete w;return 0;}
 static void closeHandle(HANDLE& h){if(h&&h!=INVALID_HANDLE_VALUE)CloseHandle(h);h=0;}
 
-static bool startPty(const PseudoApi& api,const S& exe,S cmd,PROCESS_INFORMATION& pi,HANDLE& out,HANDLE& in,PseudoConsole& pc){
- HANDLE childIn=0,childOut=0;pc=0;
- if(!CreatePipe(&childIn,&in,0,0))return false;
- if(!CreatePipe(&out,&childOut,0,0)){closeHandle(childIn);closeHandle(in);return false;}
+static bool startPty(const PseudoApi& api,const S& exe,S cmd,PROCESS_INFORMATION& pi,HANDLE& out,HANDLE& in,PseudoConsole& pc,S& why){
+ HANDLE childIn=0,childOut=0;pc=0;auto failed=[&](const wchar_t* step){DWORD e=GetLastError();why=S(step)+L" error="+std::to_wstring(e);};
+ if(!CreatePipe(&childIn,&in,0,0)){failed(L"CreatePipe");return false;}
+ if(!CreatePipe(&out,&childOut,0,0)){failed(L"CreatePipe");closeHandle(childIn);closeHandle(in);return false;}
  COORD size;size.X=160;size.Y=50;HRESULT hr=api.create(size,childIn,childOut,0,&pc);
  closeHandle(childIn);closeHandle(childOut);
  bool ok=false;
- if(SUCCEEDED(hr)){
+ if(FAILED(hr)){wchar_t code[48];swprintf(code,48,L"CreatePseudoConsole hr=0x%08lX",(unsigned long)hr);why=code;}
+ else{
   SIZE_T bytes=0;api.init(0,1,0,&bytes);std::vector<BYTE> memory(bytes?bytes:1);
   STARTUPINFOEXW si{};si.StartupInfo.cb=sizeof(si);
   // The child takes its handles from the pseudo console. Only when our own output
@@ -157,10 +163,12 @@ static bool startPty(const PseudoApi& api,const S& exe,S cmd,PROCESS_INFORMATION
   si.lpAttributeList=(LPPROC_THREAD_ATTRIBUTE_LIST)memory.data();
   if(bytes&&api.init(si.lpAttributeList,1,0,&bytes)){
    const DWORD_PTR attribute=0x00020016; // PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE
-   if(api.update(si.lpAttributeList,0,attribute,pc,sizeof(pc),0,0))
+   if(api.update(si.lpAttributeList,0,attribute,pc,sizeof(pc),0,0)){
     ok=CreateProcessW(exe.c_str(),&cmd[0],0,0,FALSE,EXTENDED_STARTUPINFO_PRESENT,0,0,&si.StartupInfo,&pi)!=0;
+    if(!ok)failed(L"CreateProcess");
+   }else failed(L"UpdateProcThreadAttribute");
    api.remove(si.lpAttributeList);
-  }
+  }else failed(L"InitializeProcThreadAttributeList");
  }
  if(!ok){closeHandle(out);if(pc)api.close(pc);pc=0;closeHandle(in);}
  return ok;
@@ -176,13 +184,15 @@ static bool startPipe(const S& exe,S cmd,PROCESS_INFORMATION& pi,HANDLE& out){
  return ok;
 }
 // Runs a tool, streaming its output. Returns false only when it never started.
-static bool runCaptured(const S& exe,const S& cmd,const std::function<void(double)>& onProgress,const std::function<void(const S&)>& onLine,DWORD& rc,bool allowPty=true){
+static bool runCaptured(const S& exe,const S& cmd,const std::function<void(double)>& onProgress,const std::function<void(const S&)>& onLine,DWORD& rc,bool allowPty=true,S why=L"not-an-imaging-tool"){
  static const PseudoApi api;
  PROCESS_INFORMATION pi{};HANDLE out=0,in=0;PseudoConsole pc=0;
- bool pty=allowPty&&api.ready()&&startPty(api,exe,cmd,pi,out,in,pc);
+ if(allowPty)why=L"conpty-unavailable";
+ bool pty=allowPty&&api.ready()&&startPty(api,exe,cmd,pi,out,in,pc,why);
  if(!pty&&!startPipe(exe,cmd,pi,out))return false;
  CloseHandle(pi.hThread);
  change([&](Shared& s){s.child=pi.hProcess;s.sequence++;});
+ if(onLine)onLine(okbprog::captureLine(pty,why)); // best effort, like tool output
  HANDLE waiter=0;
  if(pty){ // the waiter owns its own handle, so it can be left behind safely
   PtyWait* wait=new PtyWait{0,pc,api.close};
@@ -219,7 +229,7 @@ static bool runCaptured(const S& exe,const S& cmd,const std::function<void(doubl
  CloseHandle(pi.hProcess);
  // STATUS_DLL_INIT_FAILED: the loader stopped before main, so nothing was
  // executed and repeating through a plain pipe cannot duplicate work.
- if(pty&&rc==0xC0000142){if(onLine)onLine(L"Pseudo console unavailable; using pipe output.");return runCaptured(exe,cmd,onProgress,onLine,rc,false);}
+ if(pty&&rc==0xC0000142){if(onLine)onLine(L"Pseudo console unavailable; using pipe output.");return runCaptured(exe,cmd,onProgress,onLine,rc,false,L"conpty-child-init 0xC0000142");}
  return true;
 }
 
@@ -258,7 +268,7 @@ static DWORD WINAPI monitor(LPVOID){
    quiet=now;state.lively=true;
    state.heartbeat=L"程式正常運作中｜即時讀寫速率 "+okbprog::formatBytes(moved/dt)+L"/s（累計已處理 "+okbprog::formatBytes((double)total)+L"）";
   }else if(worked){
-   quiet=now;state.lively=true;state.heartbeat=L"程式正常運作中（正在分析／壓縮系統檔案…）";
+   quiet=now;state.lively=true;state.heartbeat=L"程式正常運作中（"+okbprog::activityText(state.work)+L"）";
   }else if(now-quiet<5){
    state.lively=true;state.heartbeat=L"程式執行中，等待磁碟回應…";
   }else{
@@ -274,7 +284,7 @@ static const COLORREF PAPER=RGB(0xF6,0xF7,0xF5),WHITE=RGB(255,255,255),BORDER=RG
  ACCENT=RGB(0x1B,0x6E,0x8A),GREEN=RGB(0x1B,0x6E,0x3A),GREEN_BG=RGB(0xE7,0xF5,0xEC),RED=RGB(0xB2,0x22,0x22),RED_BG=RGB(0xFD,0xEC,0xEC),AMBER=RGB(0x7A,0x4B,0x00),AMBER_BG=RGB(0xFF,0xF1,0xD0),TRACK=RGB(0xE4,0xEA,0xE8);
 static double zoom=1;
 static HFONT fontText=0,fontSmall=0,fontStage=0,fontBrand=0,fontPercent=0,fontLog=0;
-static HWND buttons[5],edit=0;static bool expanded=false,endShown=false,leaving=false;
+static HWND buttons[5],edit=0;static bool expanded=false,endShown=false;static Choice shownChoice=Choice::None;
 static double shownBar=0;static U noticeUntil=0;static unsigned frame=0;static int normalHeight=0;
 static int px(double v){return (int)(v*zoom+0.5);}
 static RECT box(double l,double t,double r,double b){RECT x{px(l),px(t),px(r),px(b)};return x;}
@@ -321,8 +331,9 @@ static void paint(HDC d,int width,int height){
  S badge=s.end==End::NoTask?L"沒有待執行任務":ok?L"作業已完成":bad?L"作業失敗":s.action==Action::Backup?L"系統備份中":s.action==Action::Restore?L"系統還原中":s.action==Action::Inventory?L"裝置檢查中":L"準備中";
  RECT tag=box(W-166,14,W-20,44);rounded(d,tag,px(14),ok?GREEN:bad?RED:ACCENT,ok?GREEN:bad?RED:ACCENT);words(d,badge,tag,fontText,WHITE,DT_CENTER);
  COLORREF tone=ok?GREEN:bad?RED:AMBER;fill(d,box(0,58,W,96),ok?GREEN_BG:bad?RED_BG:AMBER_BG);icon(d,s.end,px(32),px(77),tone);
- const wchar_t* message=L"正在進行系統作業，請勿關閉電源或強制重新開機";
- if(s.end==End::NoTask)message=L"沒有執行任何變更，可以安全返回 Windows";
+ S message=L"正在進行系統作業，請勿關閉電源或強制重新開機";
+ if(s.choice!=Choice::None)message=okbprog::powerBanner(s.choice);
+ else if(s.end==End::NoTask)message=L"沒有執行任何變更，可以安全返回 Windows";
  else if(ok)message=s.action==Action::Backup?L"備份完成！現在可以安全重新開機或關機":s.action==Action::Restore?L"還原完成！現在可以安全重新開機或關機":L"檢查完成！現在可以安全重新開機或關機";
  else if(bad)message=L"作業未完成，請先查看下方說明再決定後續操作";
  words(d,message,box(50,58,W-20,96),fontText,tone);
@@ -352,7 +363,7 @@ static void paint(HDC d,int width,int height){
   else eta=L"計算中…（等待真實進度回報）";
   words(d,L"已執行時間："+okbprog::formatClock(elapsed),box(32,256,270,282),fontText,INK);
   words(d,L"預估剩餘時間："+eta,box(280,256,W-32,282),fontText,INK);
-  if(s.percent<0&&s.scanning)words(d,L"程式會先掃描所有檔案，這段時間沒有百分比屬正常現象，請耐心等候。",box(32,284,W-32,308),fontSmall,MUTED);
+  if(s.percent<0&&s.work==Work::Capture)words(d,L"程式會先掃描所有檔案，這段時間沒有百分比屬正常現象，請耐心等候。",box(32,284,W-32,308),fontSmall,MUTED);
  }else{
   words(d,s.headline,box(32,114,W-32,148),fontStage,tone);
   double y=152;for(const S& line:s.summary){words(d,line,box(32,y,W-32,y+26),fontText,INK);y+=26;}
@@ -376,7 +387,7 @@ static void place(){
  if(endShown){
   if(e==End::Destroyed){show[0]={4,262};show[1]={1,130};show[2]={0,164};}
   else if(e==End::NoTask){show[0]={1,286};show[1]={2,112};show[2]={0,164};}
-  else{show[0]={1,286};show[1]={2,112};show[2]={3,112};show[3]={0,164};}
+  else{show[0]={1,286};show[1]={2,112};show[2]={3,128};show[3]={0,164};}
  }
  double x=16;bool visible[5]={};
  for(const Item& i:show){if(i.index<0)continue;visible[i.index]=true;RECT q=box(x,466,x+i.width,506);SetWindowPos(buttons[i.index],0,q.left,q.top,q.right-q.left,q.bottom-q.top,SWP_NOZORDER|SWP_NOACTIVATE);x+=i.width+10;}
@@ -385,11 +396,16 @@ static void place(){
  SetWindowPos(edit,0,q.left,q.top,q.right-q.left,std::max(1L,(long)(q.bottom-q.top)),SWP_NOZORDER|SWP_NOACTIVATE);ShowWindow(edit,expanded?SW_SHOWNA:SW_HIDE);
 }
 static void labels(){
- Shared s;{Lock l(guard);s.end=state.end;s.remaining=state.remaining;s.paused=state.paused;}
+ Shared s;{Lock l(guard);s.end=state.end;s.choice=state.choice;s.remaining=state.remaining;s.paused=state.paused;}
+ if(s.choice!=shownChoice){ // clicked, countdown ended, or shutdown fell back to restart
+  shownChoice=s.choice;SetThreadExecutionState(ES_CONTINUOUS); // leaving now: stop keeping the display on
+  for(int i=1;i<5;i++){EnableWindow(buttons[i],FALSE);InvalidateRect(buttons[i],0,FALSE);}
+  InvalidateRect(window,0,FALSE);
+ }
  auto set=[](int i,const S& t){wchar_t b[128];GetWindowTextW(buttons[i],b,128);if(t!=b){SetWindowTextW(buttons[i],t.c_str());InvalidateRect(buttons[i],0,FALSE);}};
  set(0,expanded?L"收合技術日誌 ▲":L"展開技術日誌 ▼");
- set(1,leaving?L"正在重新開機…":s.end==End::Destroyed?L"重新開機":s.paused?L"立即重新開機（倒數已暫停）":L"立即重新開機（"+std::to_wstring(std::max(0,s.remaining))+L" 秒後自動重開）");
- set(2,s.paused?L"繼續倒數":L"暫停倒數");set(3,L"安全關機");set(4,L"開啟命令提示字元（進階救援）");
+ set(1,okbprog::rebootLabel(s.choice,s.end!=End::Destroyed,s.paused,s.remaining));
+ set(2,s.paused?L"繼續倒數":L"暫停倒數");set(3,okbprog::shutdownLabel(s.choice));set(4,L"開啟命令提示字元（進階救援）");
 }
 static void refreshLog(){
  S add;bool reset=false;
@@ -412,11 +428,9 @@ static void expand(bool open){
  place();labels();InvalidateRect(window,0,FALSE);SendMessageW(edit,WM_VSCROLL,SB_BOTTOM,0);
 }
 static void choose(Choice c){
- if(leaving||busy)return;
- leaving=true;{Lock l(guard);state.choice=c;}
- for(int i=1;i<5;i++)EnableWindow(buttons[i],FALSE);
- if(c==Choice::Shutdown){SetWindowTextW(buttons[3],L"正在關機…");}else labels();
- SetEvent(choiceEvent);
+ if(busy)return;
+ {Lock l(guard);if(state.choice!=Choice::None)return;state.choice=c;} // first decision wins
+ labels();SetEvent(choiceEvent);
 }
 static void rescuePrompt(){
  wchar_t p[MAX_PATH];GetSystemDirectoryW(p,MAX_PATH);S exe=S(p)+L"\\cmd.exe",cmd=L"\""+exe+L"\" /k";
@@ -431,7 +445,9 @@ static void blockShutdown(HWND h,bool on){
 static void drawButton(const DRAWITEMSTRUCT* i){
  HDC m=CreateCompatibleDC(i->hDC);RECT r=i->rcItem;HBITMAP b=CreateCompatibleBitmap(i->hDC,r.right,r.bottom);HGDIOBJ old=SelectObject(m,b);HGDIOBJ f=SelectObject(m,fontText);
  bool main=i->CtlID==ID_REBOOT,off=i->itemState&ODS_DISABLED,down=i->itemState&ODS_SELECTED;
- COLORREF back=main?(down?NAVY:ACCENT):(down?TRACK:WHITE),line=main?back:RGB(0xA9,0xB8,0xB6),ink=main?WHITE:INK;if(off&&!main)ink=RGB(0x8A,0x97,0x9C);
+ COLORREF back=main?(down?NAVY:ACCENT):(down?TRACK:WHITE),line=main?back:RGB(0xA9,0xB8,0xB6),ink=main?WHITE:INK;
+ bool chosen=(main&&shownChoice==Choice::Reboot)||(i->CtlID==ID_SHUTDOWN&&shownChoice==Choice::Shutdown);
+ if(off&&!chosen){ink=RGB(0x8A,0x97,0x9C);if(main)back=line=TRACK;}
  fill(m,r,PAPER);rounded(m,r,px(8),back,line);wchar_t t[128];GetWindowTextW(i->hwndItem,t,128);words(m,t,r,fontText,ink,DT_CENTER);
  if((i->itemState&ODS_FOCUS)&&!(i->itemState&ODS_NOFOCUSRECT)){RECT q=r;InflateRect(&q,-px(4),-px(4));SetTextColor(m,ink);DrawFocusRect(m,&q);}
  BitBlt(i->hDC,0,0,r.right,r.bottom,m,0,0,SRCCOPY);SelectObject(m,f);SelectObject(m,old);DeleteObject(b);DeleteDC(m);
@@ -450,7 +466,11 @@ static LRESULT CALLBACK procedure(HWND h,UINT m,WPARAM w,LPARAM l){
    if(p<shownBar)shownBar=std::max(0.0,p);else shownBar+=(p-shownBar)*0.3;
    if(busy){RECT q=box(30,176,W-174,206);InvalidateRect(h,&q,FALSE);q=box(30,218,58,242);InvalidateRect(h,&q,FALSE);}
   }else if(w==2){RECT q=box(16,106,W-16,316);InvalidateRect(h,&q,FALSE);labels();refreshLog();}
-  else if(w==3)InvalidateRect(h,0,FALSE);
+  else if(w==3){
+   InvalidateRect(h,0,FALSE);
+   static unsigned awake=0; // also restart the idle timers, in case the continuous request is not honoured
+   if(shownChoice==Choice::None&&++awake%30==0)SetThreadExecutionState(ES_SYSTEM_REQUIRED|ES_DISPLAY_REQUIRED);
+  }
   return 0;}
  case WM_SIZE:place();InvalidateRect(h,0,FALSE);return 0;
  case WM_DRAWITEM:drawButton((const DRAWITEMSTRUCT*)l);return TRUE;
@@ -466,13 +486,15 @@ static LRESULT CALLBACK procedure(HWND h,UINT m,WPARAM w,LPARAM l){
   case ID_COMMAND:if(!busy)rescuePrompt();break;
   }
   return 0;
- case WM_SYSCOMMAND:if((w&0xFFF0)!=SC_CLOSE)break; // fall through: Alt+F4 arrives here
+ case WM_SYSCOMMAND:
+  if(((w&0xFFF0)==SC_SCREENSAVE||(w&0xFFF0)==SC_MONITORPOWER)&&shownChoice==Choice::None)return 0; // keep the result visible
+  if((w&0xFFF0)!=SC_CLOSE)break; // fall through: Alt+F4 arrives here
   [[fallthrough]];
  case WM_CLOSE:if(busy){noticeUntil=GetTickCount64()+4000;InvalidateRect(h,0,FALSE);}return 0; // finished: use the buttons
  case WM_QUERYENDSESSION:return busy?FALSE:TRUE;
  case WM_OKB_END:{
   End e;{Lock g(guard);e=state.end;}
-  endShown=true;blockShutdown(h,false);SetThreadExecutionState(ES_CONTINUOUS|ES_DISPLAY_REQUIRED);
+  endShown=true;blockShutdown(h,false);SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED|ES_DISPLAY_REQUIRED);
   if(e==End::Failure||e==End::Destroyed)expand(true);
   place();labels();SetFocus(buttons[0]);InvalidateRect(h,0,FALSE);return 0;}
  case WM_OKB_EXIT:DestroyWindow(h);return 0;
@@ -531,7 +553,7 @@ static int run(int (*work)()){
  // return to console output and never abandon a running disk operation.
  uiActive=false;
  if(WaitForSingleObject(thread,0)!=WAIT_OBJECT_0&&console&&busy)ShowWindow(console,SW_SHOW);
- WaitForSingleObject(thread,INFINITE);CloseHandle(thread);
+ WaitForSingleObject(thread,INFINITE);CloseHandle(thread);SetThreadExecutionState(ES_CONTINUOUS);
  SetEvent(stopEvent);if(sampler){WaitForSingleObject(sampler,5000);CloseHandle(sampler);}
  bool chosen;{Lock l(guard);chosen=state.choice!=Choice::None;}
  if(console&&!chosen)ShowWindow(console,SW_SHOW);

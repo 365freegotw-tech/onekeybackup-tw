@@ -6,6 +6,7 @@ static S elapsed(){return okbprog::formatClock((GetTickCount64()-okbui::state.st
 static void restart(okbui::Choice c){
  if(c==okbui::Choice::Shutdown){
   try{if(run(sys(L"wpeutil.exe"),L"shutdown")==0)return;}catch(const std::exception&){}
+  okbui::change([](okbui::Shared& s){s.choice=okbui::Choice::Reboot;}); // shutdown failed: say what happens now
  }
  // A finished job stays finished even if this request fails: returning ends the
  // offline shell, which restarts the computer as well.

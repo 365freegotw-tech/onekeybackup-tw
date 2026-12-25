@@ -216,6 +216,27 @@ inline Text formatEta(double seconds){
  if(s<3600)return L"約 "+std::to_wstring(s/60)+L" 分"+(s%60?L" "+std::to_wstring(s%60)+L" 秒":L"鐘");
  return L"約 "+std::to_wstring(s/3600)+L" 小時 "+std::to_wstring(s/60%60)+L" 分";
 }
+// Which wording belongs to which state. Kept here, free of Windows types, so the
+// build host can test that a chosen shutdown is never described as a restart.
+enum class Choice{None,Reboot,Shutdown};
+enum class Work{Other,Capture,Apply};
+inline Work workOf(const Text& args){
+ if(args.find(L"/CaptureDir:")!=Text::npos||args.find(L"capture ")==0||args.find(L"append ")==0)return Work::Capture;
+ if(args.find(L"/ApplyDir:")!=Text::npos||args.find(L"apply ")==0)return Work::Apply;
+ return Work::Other;
+}
+inline Text activityText(Work w){
+ return w==Work::Capture?L"正在分析／壓縮系統檔案…":w==Work::Apply?L"正在解析／寫入系統檔案…":L"正在處理磁碟與系統設定…";
+}
+inline Text powerBanner(Choice c){return c==Choice::Shutdown?L"正在安全關機，請稍候…":c==Choice::Reboot?L"正在重新開機，請稍候…":L"";}
+inline Text shutdownLabel(Choice c){return c==Choice::Shutdown?L"正在安全關機…":L"安全關機";}
+inline Text rebootLabel(Choice c,bool automatic,bool paused,int remaining){
+ if(c==Choice::Reboot)return L"正在重新開機…";
+ if(c==Choice::Shutdown)return L"立即重新開機";
+ if(!automatic)return L"重新開機";
+ return paused?Text(L"立即重新開機（倒數已暫停）"):L"立即重新開機（"+std::to_wstring(std::max(0,remaining))+L" 秒後自動重開）";
+}
+inline Text captureLine(bool pseudoConsole,const Text& reason){return pseudoConsole?Text(L"CAPTURE mode=conpty"):L"CAPTURE mode=pipe (reason="+reason+L")";}
 inline Text formatPercent(double p){
  // Truncate: never display 100.0% before the tool actually reports it.
  int tenths=(int)(p*10+1e-6);wchar_t b[24];std::swprintf(b,24,L"%d.%d%%",tenths/10,tenths%10);return b;
